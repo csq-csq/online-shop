@@ -1,0 +1,38 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: false  # 不启用默认 /service-name/** 路由
+      routes:
+        # 示例：预留 user-service 路由（即使服务还没启动）
+        - id: user-service
+          uri: lb://user-service     # lb = load balance via Eureka
+          predicates:
+            - Path=/api/user/**
+        - id: product-service
+          uri: lb://product-service
+          predicates:
+            - Path=/api/product/**
+      globalcors:
+        cors-configurations:
+                  '[/**]':
+                    allowedOriginPatterns: "*"   # Spring Boot 2.4+ 推荐用 patterns
+                    allowedMethods: "*"
+                    allowedHeaders: "*"
+                    allowCredentials: true
+
+# Eureka Client 配置
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true
+
+# 全局跨域配置（关键！解决 Vue 前端跨域问题）
